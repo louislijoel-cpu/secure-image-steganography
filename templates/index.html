@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Secure Image Steganography (AES + LSB)</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; background: #f4f4f4; }
+        h1 { color: #2c3e50; }
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input[type=text], input[type=password], textarea, input[type=file] {
+            width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;
+        }
+        button {
+            margin-top: 15px; padding: 10px 18px; border: none; border-radius: 4px;
+            color: white; cursor: pointer; font-size: 14px;
+        }
+        .btn-hide { background: #4CAF50; }
+        .btn-extract { background: #2196F3; }
+        .btn-compare { background: #FF9800; }
+        .flash { background: #ffdddd; color: #a94442; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .result { background: #eaffea; padding: 10px; border-radius: 4px; margin-top: 10px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1> Secure Image Steganography (AES + LSB)</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="flash">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- HIDE MESSAGE -->
+    <div class="card">
+        <h2>Hide a Secret Message</h2>
+        <form action="/hide" method="post" enctype="multipart/form-data">
+            <label>Cover Image:</label>
+            <input type="file" name="image" accept="image/*" required>
+
+            <label>Secret Message:</label>
+            <textarea name="message" rows="4" required></textarea>
+
+            <label>Password:</label>
+            <input type="password" name="password" required>
+
+            <button type="submit" class="btn-hide">Hide Message &amp; Download Image</button>
+        </form>
+    </div>
+
+    <!-- EXTRACT MESSAGE -->
+    <div class="card">
+        <h2>Extract a Hidden Message</h2>
+        <form action="/extract" method="post" enctype="multipart/form-data">
+            <label>Stego Image:</label>
+            <input type="file" name="stego_image" accept="image/*" required>
+
+            <label>Password:</label>
+            <input type="password" name="password" required>
+
+            <button type="submit" class="btn-extract">Extract &amp; Decrypt Message</button>
+        </form>
+
+        {% if extracted_message %}
+        <div class="result"><strong>Decrypted Message:</strong>
+{{ extracted_message }}</div>
+        {% endif %}
+    </div>
+
+    <!-- COMPARE IMAGES -->
+    <div class="card">
+        <h2>Compare Original vs Stego Image (PSNR/MSE)</h2>
+        <form action="/compare" method="post" enctype="multipart/form-data">
+            <label>Original Image:</label>
+            <input type="file" name="original_image" accept="image/*" required>
+
+            <label>Stego Image:</label>
+            <input type="file" name="stego_image_compare" accept="image/*" required>
+
+            <button type="submit" class="btn-compare">Compare Images</button>
+        </form>
+
+        {% if metrics %}
+        <div class="result">
+            <strong>MSE:</strong> {{ metrics.mse }}<br>
+            <strong>PSNR:</strong> {{ metrics.psnr }} dB
+            <br><small>(PSNR above ~40 dB means the change is invisible to the human eye)</small>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
