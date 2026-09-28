@@ -1,295 +1,2442 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <title>Secure Image Steganography (AES + LSB)</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color"
+          content="#f5f7ff">
+
+    <title>Secure Image Steganography</title>
+
+
+    <!-- =========================================================
+         FONTS
+         ========================================================= -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+
     <style>
+
+        /* =========================================================
+           COLOR SYSTEM
+           ========================================================= */
+
         :root {
-            --bg: #0b1120;
-            --card: #131c31;
-            --card-border: #24304a;
-            --cyan: #22d3ee;
-            --green: #34d399;
-            --amber: #fbbf24;
-            --text: #e2e8f0;
-            --muted: #8393ad;
+
+            --bg: #f7f9ff;
+            --bg-white: #ffffff;
+
+            --navy: #0b1740;
+            --navy-soft: #233d73;
+
+            --text: #172554;
+            --text-soft: #4b6394;
+            --muted: #7183a8;
+
+            --purple: #7c3aed;
+            --purple-light: #a855f7;
+            --purple-pale: #f1e9ff;
+
+            --blue: #1677ff;
+            --blue-light: #38bdf8;
+            --blue-pale: #e8f3ff;
+
+            --cyan: #06b6d4;
+            --cyan-pale: #e5faff;
+
+            --orange: #f59e0b;
+            --orange-light: #fb923c;
+            --orange-pale: #fff3df;
+
+            --green: #10b981;
+
+            --border: #dbe5f7;
+            --border-light: #e7edf8;
+
+            --shadow:
+                0 18px 50px rgba(54, 78, 130, 0.10);
+
+            --shadow-hover:
+                0 24px 65px rgba(54, 78, 130, 0.17);
+
+            --radius: 20px;
         }
 
-        * { box-sizing: border-box; }
 
-        html, body {
-            height: 100%;
+        /* =========================================================
+           RESET
+           ========================================================= */
+
+        * {
+            box-sizing: border-box;
         }
+
+
+        html {
+            scroll-behavior: smooth;
+        }
+
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg);
-            background-image:
-                radial-gradient(ellipse 1000px 600px at 10% -10%, rgba(34, 211, 238, 0.28), transparent 55%),
-                radial-gradient(ellipse 800px 600px at 95% 10%, rgba(52, 211, 153, 0.22), transparent 55%),
-                radial-gradient(ellipse 900px 700px at 20% 100%, rgba(251, 191, 36, 0.16), transparent 55%),
-                radial-gradient(ellipse 700px 500px at 100% 95%, rgba(34, 211, 238, 0.20), transparent 55%),
-                radial-gradient(ellipse 600px 400px at 60% 45%, rgba(52, 211, 153, 0.10), transparent 60%);
-            background-attachment: fixed;
-            color: var(--text);
+
             margin: 0;
-            padding: 0;
+
             min-height: 100vh;
+
+            overflow-x: hidden;
+
+            color: var(--text);
+
+            font-family:
+                'Manrope',
+                sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #f9fbff 0%,
+                    #f3f6ff 45%,
+                    #fbf8ff 100%
+                );
         }
 
-        /* Canvas grain layer, softens the gradients into a painted texture */
+
+        /* =========================================================
+           DECORATIVE BACKGROUND
+           ========================================================= */
+
         body::before {
+
             content: "";
+
             position: fixed;
-            inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+
+            width: 650px;
+
+            height: 650px;
+
+            top: -300px;
+
+            right: -170px;
+
+            border-radius: 50%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(124, 58, 237, 0.15),
+                    rgba(124, 58, 237, 0.04) 45%,
+                    transparent 70%
+                );
+
             pointer-events: none;
+
             z-index: 0;
         }
 
+
+        body::after {
+
+            content: "";
+
+            position: fixed;
+
+            width: 700px;
+
+            height: 500px;
+
+            bottom: -280px;
+
+            left: -180px;
+
+            border-radius: 50%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(56, 189, 248, 0.16),
+                    rgba(56, 189, 248, 0.035) 50%,
+                    transparent 72%
+                );
+
+            pointer-events: none;
+
+            z-index: 0;
+        }
+
+
+        /* =========================================================
+           BACKGROUND WAVE LINES
+           ========================================================= */
+
+        .background-waves {
+
+            position: fixed;
+
+            inset: 0;
+
+            pointer-events: none;
+
+            overflow: hidden;
+
+            z-index: 0;
+        }
+
+
+        .wave {
+
+            position: absolute;
+
+            width: 1100px;
+
+            height: 250px;
+
+            border-radius: 50%;
+
+            border:
+                1px solid
+                rgba(96, 165, 250, 0.16);
+
+            transform: rotate(-13deg);
+        }
+
+
+        .wave.one {
+
+            left: -360px;
+
+            top: 210px;
+        }
+
+
+        .wave.two {
+
+            left: -330px;
+
+            top: 285px;
+
+            opacity: 0.65;
+        }
+
+
+        .wave.three {
+
+            right: -420px;
+
+            bottom: 90px;
+
+            transform:
+                rotate(14deg);
+        }
+
+
+        .wave.four {
+
+            right: -390px;
+
+            bottom: 165px;
+
+            transform:
+                rotate(14deg);
+
+            opacity: 0.55;
+        }
+
+
+        /* =========================================================
+           MAIN CONTAINER
+           ========================================================= */
+
         .wrap {
-            max-width: 760px;
-            margin: 0 auto;
-            padding: 50px 20px 70px;
+
+            width:
+                min(
+                    1280px,
+                    calc(100% - 50px)
+                );
+
+            margin:
+                0 auto;
+
+            padding:
+                42px 0 45px;
+
             position: relative;
+
             z-index: 1;
         }
 
+
+        /* =========================================================
+           HEADER
+           ========================================================= */
+
         header {
+
             text-align: center;
-            margin-bottom: 40px;
+
+            margin-bottom: 30px;
         }
+
 
         .eyebrow {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            letter-spacing: 3px;
-            color: var(--cyan);
-            text-transform: uppercase;
-            margin-bottom: 10px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            padding:
+                7px 13px;
+
+            border-radius: 999px;
+
+            background:
+                rgba(255, 255, 255, 0.78);
+
+            border:
+                1px solid
+                #d9e5ff;
+
+            color:
+                #2454c4;
+
+            font-family:
+                'JetBrains Mono',
+                monospace;
+
+            font-size: 10px;
+
+            font-weight: 600;
+
+            letter-spacing: 2.3px;
+
+            box-shadow:
+                0 7px 20px
+                rgba(59, 91, 160, 0.07);
         }
+
+
+        .eyebrow-dot {
+
+            width: 7px;
+
+            height: 7px;
+
+            border-radius: 50%;
+
+            background:
+                var(--blue);
+
+            box-shadow:
+                0 0 10px
+                rgba(22, 119, 255, 0.55);
+        }
+
 
         h1 {
-            font-family: 'JetBrains Mono', monospace;
+
+            margin:
+                15px 0 0;
+
+            color:
+                var(--navy);
+
+            font-family:
+                'Outfit',
+                sans-serif;
+
+            font-size:
+                clamp(
+                    38px,
+                    5vw,
+                    60px
+                );
+
             font-weight: 800;
-            font-size: 28px;
-            margin: 0;
-            color: #f8fafc;
-            letter-spacing: -0.5px;
+
+            line-height: 1.02;
+
+            letter-spacing: -2.5px;
         }
 
-        h1 span { color: var(--cyan); }
+
+        h1 span {
+
+            background:
+                linear-gradient(
+                    100deg,
+                    #2563eb,
+                    #7c3aed
+                );
+
+            -webkit-background-clip: text;
+
+            background-clip: text;
+
+            color: transparent;
+        }
+
+
+        .tagline {
+
+            margin:
+                8px 0 5px;
+
+            color:
+                #35538b;
+
+            font-family:
+                'Outfit',
+                sans-serif;
+
+            font-size: 20px;
+
+            font-weight: 600;
+
+            letter-spacing: 0.4px;
+        }
+
 
         .subtitle {
-            color: var(--muted);
+
+            max-width: 720px;
+
+            margin:
+                7px auto 0;
+
+            color:
+                var(--text-soft);
+
+            font-size: 13px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =========================================================
+           TECHNOLOGY BADGES
+           ========================================================= */
+
+        .tech-row {
+
+            display: flex;
+
+            justify-content: center;
+
+            flex-wrap: wrap;
+
+            gap: 11px;
+
+            margin-top: 22px;
+        }
+
+
+        .tech-card {
+
+            min-width: 150px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            padding:
+                10px 15px;
+
+            border-radius: 13px;
+
+            background:
+                rgba(255, 255, 255, 0.88);
+
+            border:
+                1px solid
+                var(--border-light);
+
+            box-shadow:
+                0 10px 30px
+                rgba(57, 82, 137, 0.07);
+        }
+
+
+        .tech-icon {
+
+            width: 34px;
+
+            height: 34px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 10px;
+
+            font-size: 17px;
+        }
+
+
+        .tech-card:nth-child(1)
+        .tech-icon {
+
+            background:
+                var(--purple-pale);
+
+            color:
+                var(--purple);
+        }
+
+
+        .tech-card:nth-child(2)
+        .tech-icon {
+
+            background:
+                var(--blue-pale);
+
+            color:
+                var(--blue);
+        }
+
+
+        .tech-card:nth-child(3)
+        .tech-icon {
+
+            background:
+                #e8f8ff;
+
+            color:
+                #0284c7;
+        }
+
+
+        .tech-card:nth-child(4)
+        .tech-icon {
+
+            background:
+                var(--orange-pale);
+
+            color:
+                var(--orange);
+        }
+
+
+        .tech-title {
+
+            color:
+                var(--navy);
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            line-height: 1.2;
+        }
+
+
+        .tech-sub {
+
+            margin-top: 2px;
+
+            color:
+                var(--muted);
+
+            font-size: 9px;
+
+            line-height: 1.2;
+        }
+
+
+        /* =========================================================
+           FLASH MESSAGE
+           ========================================================= */
+
+        .flash {
+
+            margin-bottom: 20px;
+
+            padding:
+                13px 16px;
+
+            border-radius: 12px;
+
+            background:
+                #fff1f3;
+
+            border:
+                1px solid
+                #fecdd3;
+
+            color:
+                #be123c;
+
+            font-size: 13px;
+
+            box-shadow:
+                0 10px 30px
+                rgba(190, 24, 60, 0.06);
+        }
+
+
+        /* =========================================================
+           THREE COLUMN GRID
+           ========================================================= */
+
+        .dashboard-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    3,
+                    minmax(0, 1fr)
+                );
+
+            gap: 18px;
+
+            align-items: stretch;
+
+            margin-top: 25px;
+        }
+
+
+        /* =========================================================
+           CARDS
+           ========================================================= */
+
+        .card {
+
+            position: relative;
+
+            overflow: hidden;
+
+            min-width: 0;
+
+            padding:
+                23px;
+
+            border-radius:
+                var(--radius);
+
+            background:
+                rgba(
+                    255,
+                    255,
+                    255,
+                    0.88
+                );
+
+            border:
+                1px solid
+                var(--border);
+
+            box-shadow:
+                var(--shadow);
+
+            backdrop-filter:
+                blur(15px);
+
+            -webkit-backdrop-filter:
+                blur(15px);
+
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+        }
+
+
+        .card:hover {
+
+            transform:
+                translateY(-4px);
+
+            box-shadow:
+                var(--shadow-hover);
+
+            border-color:
+                #c7d8f5;
+        }
+
+
+        /* top color line */
+
+        .card::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+
+            left: 12%;
+
+            right: 12%;
+
+            height: 3px;
+
+            border-radius:
+                0 0 10px 10px;
+        }
+
+
+        .hide::before {
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #7c3aed,
+                    #a855f7
+                );
+        }
+
+
+        .extract::before {
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #1683ff,
+                    #22b8ff
+                );
+        }
+
+
+        .compare::before {
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #f59e0b,
+                    #fb923c
+                );
+        }
+
+
+        /* =========================================================
+           CARD HEADER
+           ========================================================= */
+
+        .card-heading {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .card-icon {
+
+            width: 48px;
+
+            height: 48px;
+
+            flex-shrink: 0;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 14px;
+
+            font-size: 22px;
+        }
+
+
+        .hide .card-icon {
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #f0dcff,
+                    #e8d5ff
+                );
+
+            color:
+                #7135db;
+
+            box-shadow:
+                0 8px 20px
+                rgba(124, 58, 237, 0.12);
+        }
+
+
+        .extract .card-icon {
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #d9efff,
+                    #cce7ff
+                );
+
+            color:
+                #0875df;
+
+            box-shadow:
+                0 8px 20px
+                rgba(22, 119, 255, 0.12);
+        }
+
+
+        .compare .card-icon {
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #fff0d8,
+                    #ffe5bd
+                );
+
+            color:
+                #e88900;
+
+            box-shadow:
+                0 8px 20px
+                rgba(245, 158, 11, 0.12);
+        }
+
+
+        .card h2 {
+
+            margin: 0;
+
+            color:
+                var(--navy);
+
+            font-family:
+                'Outfit',
+                sans-serif;
+
+            font-size: 19px;
+
+            font-weight: 700;
+
+            line-height: 1.2;
+
+            letter-spacing:
+                -0.3px;
+        }
+
+
+        .desc {
+
+            min-height: 42px;
+
+            margin:
+                8px 0 18px;
+
+            color:
+                var(--text-soft);
+
             font-size: 14px;
+
+            line-height: 1.65;
+        }
+
+
+        /* =========================================================
+           LABELS
+           ========================================================= */
+
+        label {
+
+            display: block;
+
+            margin:
+                14px 0 6px;
+
+            color:
+                #3158a0;
+
+            font-family:
+                'Manrope',
+                sans-serif;
+
+            font-size: 9px;
+
+            font-weight: 800;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.9px;
+        }
+
+
+        /* =========================================================
+           INPUTS
+           ========================================================= */
+
+        input[type="text"],
+        input[type="password"],
+        textarea,
+        input[type="file"] {
+
+            width: 100%;
+
+            color:
+                var(--text);
+
+            font-family:
+                'Manrope',
+                sans-serif;
+
+            font-size: 12px;
+
+            background:
+                #fbfdff;
+
+            border:
+                1px solid
+                #d5e1f3;
+
+            border-radius: 11px;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+        }
+
+
+        input[type="text"],
+        input[type="password"] {
+
+            height: 43px;
+
+            padding:
+                0 12px;
+        }
+
+
+        textarea {
+
+            min-height: 105px;
+
+            padding:
+                12px;
+
+            resize: vertical;
+
+            line-height: 1.55;
+        }
+
+
+        input[type="file"] {
+
+            padding: 8px;
+
+            cursor: pointer;
+        }
+
+
+        input[type="file"]::file-selector-button {
+
+            margin-right: 8px;
+
+            padding:
+                7px 10px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            background:
+                #eef4ff;
+
+            color:
+                #2563c9;
+
+            font-family:
+                'Manrope',
+                sans-serif;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+
+        input[type="file"]::file-selector-button:hover {
+
+            background:
+                #e1edff;
+        }
+
+
+        input::placeholder,
+        textarea::placeholder {
+
+            color:
+                #9aacc7;
+        }
+
+
+        input:focus,
+        textarea:focus {
+
+            outline: none;
+
+            border-color:
+                #8dbaff;
+
+            background:
+                #ffffff;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(37, 99, 235, 0.07);
+        }
+
+
+        /* =========================================================
+           UPLOAD AREA ENHANCEMENT
+           ========================================================= */
+
+        input[type="file"] {
+
+            border-style:
+                dashed;
+        }
+
+
+        .hide input[type="file"] {
+
+            border-color:
+                #cdb5ff;
+
+            background:
+                #fcfaff;
+        }
+
+
+        .extract input[type="file"] {
+
+            border-color:
+                #a9d3ff;
+
+            background:
+                #f8fcff;
+        }
+
+
+        .compare input[type="file"] {
+
+            border-color:
+                #f2cf99;
+
+            background:
+                #fffdf8;
+        }
+
+
+        /* =========================================================
+           BUTTONS
+           ========================================================= */
+
+        button {
+
+            width: 100%;
+
+            min-height: 44px;
+
+            margin-top: 17px;
+
+            padding:
+                0 15px;
+
+            border: none;
+
+            border-radius: 11px;
+
+            color: white;
+
+            font-family:
+                'Outfit',
+                sans-serif;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            letter-spacing:
+                0.1px;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.18s ease,
+                box-shadow 0.18s ease,
+                filter 0.18s ease;
+        }
+
+
+        button:hover {
+
+            transform:
+                translateY(-2px);
+
+            filter:
+                brightness(1.04);
+        }
+
+
+        button:active {
+
+            transform:
+                translateY(0);
+        }
+
+
+        .btn-hide {
+
+            background:
+                linear-gradient(
+                    100deg,
+                    #8b3dff,
+                    #6d28d9
+                );
+
+            box-shadow:
+                0 9px 22px
+                rgba(124, 58, 237, 0.22);
+        }
+
+
+        .btn-hide:hover {
+
+            box-shadow:
+                0 13px 30px
+                rgba(124, 58, 237, 0.30);
+        }
+
+
+        .btn-extract {
+
+            background:
+                linear-gradient(
+                    100deg,
+                    #0789ff,
+                    #2563eb
+                );
+
+            box-shadow:
+                0 9px 22px
+                rgba(22, 119, 255, 0.22);
+        }
+
+
+        .btn-extract:hover {
+
+            box-shadow:
+                0 13px 30px
+                rgba(22, 119, 255, 0.30);
+        }
+
+
+        .btn-compare {
+
+            background:
+                linear-gradient(
+                    100deg,
+                    #fbbf24,
+                    #f97316
+                );
+
+            box-shadow:
+                0 9px 22px
+                rgba(245, 158, 11, 0.20);
+        }
+
+
+        .btn-compare:hover {
+
+            box-shadow:
+                0 13px 30px
+                rgba(245, 158, 11, 0.28);
+        }
+
+
+        /* =========================================================
+           RESULT BOX
+           ========================================================= */
+
+        .result {
+
+            margin-top: 15px;
+
+            padding:
+                14px;
+
+            border-radius: 12px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #eef7ff,
+                    #f6fbff
+                );
+
+            border:
+                1px solid
+                #cfe3ff;
+
+            color:
+                #365784;
+
+            font-family:
+                'Manrope',
+                sans-serif;
+
+            font-size: 11px;
+
+            line-height: 1.65;
+
+            white-space: pre-wrap;
+        }
+
+
+        .result strong {
+
+            display: block;
+
+            margin-bottom: 6px;
+
+            color:
+                #1665c7;
+
+            font-family:
+                'Outfit',
+                sans-serif;
+
+            font-size: 11px;
+
+            font-weight: 700;
+        }
+
+
+        /* =========================================================
+           METRICS
+           ========================================================= */
+
+        .metrics-title {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+            margin-top: 16px;
+
+            margin-bottom: 9px;
+
+            color:
+                var(--navy);
+
+            font-family:
+                'Outfit',
+                sans-serif;
+
+            font-size: 12px;
+
+            font-weight: 700;
+        }
+
+
+        .metrics-title::before {
+
+            content: "";
+
+            width: 4px;
+
+            height: 17px;
+
+            border-radius: 5px;
+
+            background:
+                linear-gradient(
+                    #f59e0b,
+                    #fb923c
+                );
+        }
+
+
+        .metric-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    2,
+                    1fr
+                );
+
+            gap: 8px;
+
             margin-top: 10px;
         }
 
-        .card {
-            background: var(--card);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 26px 28px;
-            margin-bottom: 22px;
-            position: relative;
-            overflow: hidden;
+
+        .metric {
+
+            padding:
+                11px 8px;
+
+            text-align: center;
+
+            border-radius: 11px;
+
+            background:
+                #fffaf1;
+
+            border:
+                1px solid
+                #f5dfb7;
         }
 
-        .card::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0;
-            width: 3px;
-            height: 100%;
-        }
 
-        .card.hide::before { background: var(--green); }
-        .card.extract::before { background: var(--cyan); }
-        .card.compare::before { background: var(--amber); }
+        .metric-label {
 
-        .card h2 {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 15px;
+            color:
+                #9a7b43;
+
+            font-family:
+                'JetBrains Mono',
+                monospace;
+
+            font-size: 8px;
+
             font-weight: 600;
-            margin: 0 0 4px 0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
 
-        .card .desc {
-            color: var(--muted);
-            font-size: 13px;
-            margin-bottom: 18px;
-        }
+            letter-spacing:
+                0.8px;
 
-        label {
-            display: block;
-            margin-top: 14px;
-            margin-bottom: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--muted);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
 
-        input[type=text], input[type=password], textarea, input[type=file] {
-            width: 100%;
-            padding: 10px 12px;
-            background: #0d1526;
-            border: 1px solid var(--card-border);
-            border-radius: 7px;
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
-            font-size: 14px;
+
+        .metric-value {
+
+            margin-top: 4px;
+
+            color:
+                #162449;
+
+            font-family:
+                'Outfit',
+                sans-serif;
+
+            font-size: 17px;
+
+            font-weight: 800;
         }
 
-        input[type=file] { padding: 8px; cursor: pointer; }
 
-        textarea { resize: vertical; }
+        .metric-note {
 
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: var(--cyan);
+            margin-top: 9px;
+
+            color:
+                #927b55;
+
+            text-align: center;
+
+            font-size: 9px;
+
+            line-height: 1.45;
         }
 
-        button {
-            margin-top: 18px;
-            padding: 11px 20px;
-            border: none;
-            border-radius: 7px;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
 
-        button:hover { transform: translateY(-1px); }
-        button:active { transform: translateY(0); }
-
-        .btn-hide { background: var(--green); color: #06281c; }
-        .btn-hide:hover { box-shadow: 0 4px 18px rgba(52,211,153,0.25); }
-
-        .btn-extract { background: var(--cyan); color: #062a30; }
-        .btn-extract:hover { box-shadow: 0 4px 18px rgba(34,211,238,0.25); }
-
-        .btn-compare { background: var(--amber); color: #2b1d02; }
-        .btn-compare:hover { box-shadow: 0 4px 18px rgba(251,191,36,0.25); }
-
-        .flash {
-            background: #2a1418;
-            border: 1px solid #7f1d1d;
-            color: #fca5a5;
-            padding: 12px 14px;
-            border-radius: 8px;
-            margin-bottom: 18px;
-            font-size: 13px;
-        }
-
-        .result {
-            background: #0d1f18;
-            border: 1px solid #1f5a3f;
-            padding: 14px;
-            border-radius: 8px;
-            margin-top: 16px;
-            white-space: pre-wrap;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-        }
-
-        .result strong { color: var(--green); display: block; margin-bottom: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+        /* =========================================================
+           FOOTER
+           ========================================================= */
 
         footer {
+
+            margin-top: 29px;
+
             text-align: center;
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 40px;
-            font-family: 'JetBrains Mono', monospace;
+
+            color:
+                #7185a9;
+
+            font-size: 10px;
+
+            line-height: 1.8;
         }
+
+
+        .footer-line {
+
+            width: 180px;
+
+            height: 1px;
+
+            margin:
+                0 auto 13px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    #b9cdf0,
+                    transparent
+                );
+        }
+
+
+        .footer-security {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            flex-wrap: wrap;
+
+            gap: 22px;
+
+            margin-top: 8px;
+
+            color:
+                #55709e;
+
+            font-size: 9px;
+
+            font-weight: 600;
+        }
+
+
+        .footer-security span {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 5px;
+        }
+
+
+        /* =========================================================
+           RESPONSIVE TABLET
+           ========================================================= */
+
+        @media (max-width: 1000px) {
+
+            .dashboard-grid {
+
+                grid-template-columns:
+                    repeat(
+                        2,
+                        minmax(0, 1fr)
+                    );
+            }
+
+
+            .compare {
+
+                grid-column:
+                    1 / -1;
+            }
+        }
+
+
+        /* =========================================================
+           RESPONSIVE MOBILE
+           ========================================================= */
+
+        @media (max-width: 680px) {
+
+            .wrap {
+
+                width:
+                    calc(100% - 22px);
+
+                padding:
+                    30px 0 40px;
+            }
+
+
+            h1 {
+
+                font-size: 35px;
+
+                letter-spacing:
+                    -1.6px;
+            }
+
+
+            .tagline {
+
+                font-size: 17px;
+            }
+
+
+            .subtitle {
+
+                font-size: 12px;
+            }
+
+
+            .tech-row {
+
+                display: grid;
+
+                grid-template-columns:
+                    repeat(
+                        2,
+                        1fr
+                    );
+            }
+
+
+            .tech-card {
+
+                min-width: 0;
+
+                padding:
+                    9px;
+            }
+
+
+            .dashboard-grid {
+
+                grid-template-columns:
+                    1fr;
+
+                gap: 15px;
+            }
+
+
+            .compare {
+
+                grid-column:
+                    auto;
+            }
+
+
+            .card {
+
+                padding:
+                    21px 18px;
+            }
+
+
+            .footer-security {
+
+                gap: 12px;
+            }
+        }
+
+
+        /* =========================================================
+           REDUCED MOTION
+           ========================================================= */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            html {
+                scroll-behavior: auto;
+            }
+
+
+            .card,
+            button {
+
+                transition: none;
+            }
+
+
+            .card:hover,
+            button:hover {
+
+                transform: none;
+            }
+        }
+/* =========================================================
+   FONT SIZE ENHANCEMENT
+   Makes small text easier to read without changing layout
+   or functionality.
+   ========================================================= */
+
+
+/* -------------------------
+   Header
+   ------------------------- */
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.tagline {
+    font-size: 21px;
+}
+
+.subtitle {
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+
+/* -------------------------
+   Technology Cards
+   ------------------------- */
+
+.tech-title {
+    font-size: 13px;
+}
+
+.tech-sub {
+    font-size: 10px;
+    line-height: 1.3;
+}
+
+
+/* -------------------------
+   Main Card Headings
+   ------------------------- */
+
+.card h2 {
+    font-size: 21px;
+    line-height: 1.25;
+}
+
+
+/* -------------------------
+   Card Description
+   ------------------------- */
+
+.desc {
+    min-height: 48px;
+    margin: 9px 0 20px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* -------------------------
+   Form Labels
+   ------------------------- */
+
+label {
+    margin: 16px 0 7px;
+    font-size: 11px;
+    letter-spacing: 0.9px;
+}
+
+
+/* -------------------------
+   Text Inputs
+   ------------------------- */
+
+input[type="text"],
+input[type="password"],
+textarea,
+input[type="file"] {
+    font-size: 14px;
+}
+
+
+/* -------------------------
+   Password / Text Inputs
+   ------------------------- */
+
+input[type="text"],
+input[type="password"] {
+    height: 45px;
+}
+
+
+/* -------------------------
+   Textarea
+   ------------------------- */
+
+textarea {
+    min-height: 110px;
+    line-height: 1.6;
+}
+
+
+/* -------------------------
+   Choose File Button
+   ------------------------- */
+
+input[type="file"]::file-selector-button {
+    padding: 9px 13px;
+    margin-right: 10px;
+    font-size: 12px;
+}
+
+
+/* -------------------------
+   Main Action Buttons
+   ------------------------- */
+
+button {
+    min-height: 47px;
+    margin-top: 18px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* -------------------------
+   Extracted Message
+   ------------------------- */
+
+.result {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.result strong {
+    font-size: 13px;
+}
+
+
+/* -------------------------
+   Metrics Heading
+   ------------------------- */
+
+.metrics-title {
+    font-size: 14px;
+}
+
+
+/* -------------------------
+   Metric Labels
+   ------------------------- */
+
+.metric-label {
+    font-size: 10px;
+}
+
+
+/* -------------------------
+   Metric Values
+   ------------------------- */
+
+.metric-value {
+    font-size: 21px;
+}
+
+
+/* -------------------------
+   Metric Explanation
+   ------------------------- */
+
+.metric-note {
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+
+/* -------------------------
+   Footer
+   ------------------------- */
+
+footer {
+    font-size: 11px;
+}
+
+.footer-security {
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   MOBILE FONT SIZES
+   Keeps the page readable on phones without becoming huge.
+   ========================================================= */
+
+@media (max-width: 680px) {
+
+    .eyebrow {
+        font-size: 10px;
+    }
+
+    .tagline {
+        font-size: 18px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+    }
+
+    .tech-title {
+        font-size: 12px;
+    }
+
+    .tech-sub {
+        font-size: 10px;
+    }
+
+    .card h2 {
+        font-size: 20px;
+    }
+
+    .desc {
+        font-size: 13px;
+        line-height: 1.65;
+    }
+
+    label {
+        font-size: 10px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    input[type="file"] {
+        font-size: 14px;
+    }
+
+    button {
+        font-size: 14px;
+    }
+
+    .metric-label {
+        font-size: 9px;
+    }
+
+    .metric-value {
+        font-size: 19px;
+    }
+
+    .metric-note {
+        font-size: 10px;
+    }
+
+    footer {
+        font-size: 10px;
+    }
+
+    .footer-security {
+        font-size: 9px;
+    }
+}
     </style>
+
 </head>
+
+
 <body>
+
+
+    <!-- =========================================================
+         DECORATIVE BACKGROUND
+         ========================================================= -->
+
+    <div class="background-waves">
+
+        <div class="wave one"></div>
+
+        <div class="wave two"></div>
+
+        <div class="wave three"></div>
+
+        <div class="wave four"></div>
+
+    </div>
+
+
+
     <div class="wrap">
+
+
+        <!-- =====================================================
+             HEADER
+             ===================================================== -->
+
         <header>
-            <div class="eyebrow">AES-256 &middot; LSB Steganography</div>
-            <h1>Secure Image <span>Steganography</span></h1>
-            <div class="subtitle">Encrypt a message, then hide it inside an image — invisible to the eye, unreadable without the password.</div>
+
+
+            <div class="eyebrow">
+
+                <span class="eyebrow-dot"></span>
+
+                AES-256
+                &nbsp;•&nbsp;
+                LSB STEGANOGRAPHY
+
+            </div>
+
+
+            <h1>
+
+                Secure Image
+                <span>Steganography</span>
+
+            </h1>
+
+
+            <div class="tagline">
+
+                Simple. Secure. Invisible.
+
+            </div>
+
+
+            <div class="subtitle">
+
+                Encrypt your message with AES-256
+                and hide it inside an image using
+                LSB steganography.
+                Keep your data private, safe and
+                invisible to the eye.
+
+            </div>
+
+
+            <!-- =================================================
+                 TECHNOLOGY BADGES
+                 ================================================= -->
+
+            <div class="tech-row">
+
+
+                <div class="tech-card">
+
+                    <div class="tech-icon">
+                        🔐
+                    </div>
+
+                    <div>
+
+                        <div class="tech-title">
+                            AES-256
+                        </div>
+
+                        <div class="tech-sub">
+                            Encryption
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="tech-card">
+
+                    <div class="tech-icon">
+                        ✣
+                    </div>
+
+                    <div>
+
+                        <div class="tech-title">
+                            LSB
+                        </div>
+
+                        <div class="tech-sub">
+                            Steganography
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="tech-card">
+
+                    <div class="tech-icon">
+                        🛡
+                    </div>
+
+                    <div>
+
+                        <div class="tech-title">
+                            Image Security
+                        </div>
+
+                        <div class="tech-sub">
+                            Protected Data
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="tech-card">
+
+                    <div class="tech-icon">
+                        🔑
+                    </div>
+
+                    <div>
+
+                        <div class="tech-title">
+                            Password
+                        </div>
+
+                        <div class="tech-sub">
+                            Protected
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
         </header>
 
+
+
+        <!-- =====================================================
+             FLASH MESSAGES
+             ===================================================== -->
+
         {% with messages = get_flashed_messages() %}
+
             {% if messages %}
+
                 {% for msg in messages %}
-                    <div class="flash">{{ msg }}</div>
+
+                    <div class="flash">
+
+                        {{ msg }}
+
+                    </div>
+
                 {% endfor %}
+
             {% endif %}
+
         {% endwith %}
 
-        <!-- HIDE MESSAGE -->
-        <div class="card hide">
-            <h2> Hide a Secret Message</h2>
-            <div class="desc">Your message is AES-encrypted first, then embedded into the image's pixels.</div>
-            <form action="/hide" method="post" enctype="multipart/form-data">
-                <label>Cover Image</label>
-                <input type="file" name="image" accept="image/*" required>
 
-                <label>Secret Message</label>
-                <textarea name="message" rows="4" required></textarea>
 
-                <label>Password</label>
-                <input type="password" name="password" required>
+        <!-- =====================================================
+             DASHBOARD
+             ===================================================== -->
 
-                <button type="submit" class="btn-hide">Hide Message &amp; Download Image</button>
-            </form>
-        </div>
+        <div class="dashboard-grid">
 
-        <!-- EXTRACT MESSAGE -->
-        <div class="card extract">
-            <h2> Extract a Hidden Message</h2>
-            <div class="desc">Upload a stego image and the correct password to reveal the original message.</div>
-            <form action="/extract" method="post" enctype="multipart/form-data">
-                <label>Stego Image</label>
-                <input type="file" name="stego_image" accept="image/*" required>
 
-                <label>Password</label>
-                <input type="password" name="password" required>
+            <!-- =================================================
+                 HIDE MESSAGE
+                 ================================================= -->
 
-                <button type="submit" class="btn-extract">Extract &amp; Decrypt Message</button>
-            </form>
+            <div class="card hide">
 
-            {% if extracted_message %}
-            <div class="result"><strong>Decrypted Message</strong>{{ extracted_message }}</div>
-            {% endif %}
-        </div>
 
-        <!-- COMPARE IMAGES -->
-        <div class="card compare">
-            <h2> Compare Original vs Stego Image</h2>
-            <div class="desc">Measures MSE and PSNR to quantify how invisible the hidden data really is.</div>
-            <form action="/compare" method="post" enctype="multipart/form-data">
-                <label>Original Image</label>
-                <input type="file" name="original_image" accept="image/*" required>
+                <div class="card-heading">
 
-                <label>Stego Image</label>
-                <input type="file" name="stego_image_compare" accept="image/*" required>
 
-                <button type="submit" class="btn-compare">Compare Images</button>
-            </form>
+                    <div class="card-icon">
 
-            {% if metrics %}
-            <div class="result">
-                <strong>Quality Metrics</strong>
-                MSE:  {{ metrics.mse }}
-                PSNR: {{ metrics.psnr }} dB   (>40 dB = visually invisible)
+                        🔐
+
+                    </div>
+
+
+                    <h2>
+
+                        Hide a Secret Message
+
+                    </h2>
+
+
+                </div>
+
+
+                <div class="desc">
+
+                    Encrypt your message and securely
+                    embed it into the image pixels.
+
+                </div>
+
+
+                <form
+                    action="/hide"
+                    method="post"
+                    enctype="multipart/form-data"
+                >
+
+
+                    <label>
+                        Cover Image
+                    </label>
+
+
+                    <input
+                        type="file"
+                        name="image"
+                        accept="image/*"
+                        required
+                    >
+
+
+                    <label>
+                        Secret Message
+                    </label>
+
+
+                    <textarea
+                        name="message"
+                        rows="4"
+                        placeholder="Enter your secret message..."
+                        required
+                    ></textarea>
+
+
+                    <label>
+                        Password
+                    </label>
+
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Enter a secure password..."
+                        required
+                    >
+
+
+                    <button
+                        type="submit"
+                        class="btn-hide"
+                    >
+
+                        🔒
+                        &nbsp;
+                        Hide Message & Download
+
+                    </button>
+
+
+                </form>
+
+
             </div>
-            {% endif %}
+
+
+
+            <!-- =================================================
+                 EXTRACT MESSAGE
+                 ================================================= -->
+
+            <div class="card extract">
+
+
+                <div class="card-heading">
+
+
+                    <div class="card-icon">
+
+                        🔑
+
+                    </div>
+
+
+                    <h2>
+
+                        Extract a Hidden Message
+
+                    </h2>
+
+
+                </div>
+
+
+                <div class="desc">
+
+                    Upload a stego image and the correct
+                    password to reveal the original message.
+
+                </div>
+
+
+                <form
+                    action="/extract"
+                    method="post"
+                    enctype="multipart/form-data"
+                >
+
+
+                    <label>
+                        Stego Image
+                    </label>
+
+
+                    <input
+                        type="file"
+                        name="stego_image"
+                        accept="image/*"
+                        required
+                    >
+
+
+                    <label>
+                        Password
+                    </label>
+
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Enter decryption password..."
+                        required
+                    >
+
+
+                    <button
+                        type="submit"
+                        class="btn-extract"
+                    >
+
+                        🔑
+                        &nbsp;
+                        Extract & Decrypt Message
+                        →
+
+                    </button>
+
+
+                </form>
+
+
+                {% if extracted_message %}
+
+
+                    <div class="result">
+
+
+                        <strong>
+                            Decrypted Message
+                        </strong>
+
+
+                        {{ extracted_message }}
+
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+
+            <!-- =================================================
+                 COMPARE IMAGES
+                 ================================================= -->
+
+            <div class="card compare">
+
+
+                <div class="card-heading">
+
+
+                    <div class="card-icon">
+
+                        📊
+
+                    </div>
+
+
+                    <h2>
+
+                        Compare Images
+
+                    </h2>
+
+
+                </div>
+
+
+                <div class="desc">
+
+                    Measure MSE and PSNR to quantify
+                    how invisible the hidden data really is.
+
+                </div>
+
+
+                <form
+                    action="/compare"
+                    method="post"
+                    enctype="multipart/form-data"
+                >
+
+
+                    <label>
+                        Original Image
+                    </label>
+
+
+                    <input
+                        type="file"
+                        name="original_image"
+                        accept="image/*"
+                        required
+                    >
+
+
+                    <label>
+                        Stego Image
+                    </label>
+
+
+                    <input
+                        type="file"
+                        name="stego_image_compare"
+                        accept="image/*"
+                        required
+                    >
+
+
+                    <button
+                        type="submit"
+                        class="btn-compare"
+                    >
+
+                        📊
+                        &nbsp;
+                        Compare Images
+                        →
+
+                    </button>
+
+
+                </form>
+
+
+                {% if metrics %}
+
+
+                    <div class="metrics-title">
+
+                        Image Quality Metrics
+
+                    </div>
+
+
+                    <div class="metric-grid">
+
+
+                        <div class="metric">
+
+                            <div class="metric-label">
+                                MSE
+                            </div>
+
+                            <div class="metric-value">
+                                {{ metrics.mse }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="metric">
+
+                            <div class="metric-label">
+                                PSNR
+                            </div>
+
+                            <div class="metric-value">
+                                {{ metrics.psnr }} dB
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="metric-note">
+
+                        Higher PSNR indicates greater
+                        similarity between the original
+                        and stego image.
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+
         </div>
 
-        <footer>built with AES-256 + LSB steganography</footer>
+
+
+        <!-- =====================================================
+             FOOTER
+             ===================================================== -->
+
+        <footer>
+
+
+            <div class="footer-line"></div>
+
+
+            Built with AES-256
+            + LSB Steganography
+
+
+            <div class="footer-security">
+
+
+                <span>
+                    🛡 Privacy First
+                </span>
+
+
+                <span>
+                    ⚡ Secure Encryption
+                </span>
+
+
+                <span>
+                    ◉ Invisible to the Eye
+                </span>
+
+
+            </div>
+
+
+        </footer>
+
+
     </div>
+
+
 </body>
+
 </html>
